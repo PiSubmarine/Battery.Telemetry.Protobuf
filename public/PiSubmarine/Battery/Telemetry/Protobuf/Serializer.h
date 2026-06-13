@@ -1,9 +1,9 @@
 #pragma once
 
-#include "PiSubmarine/Depth/Telemetry/Api/IProvider.h"
+#include "PiSubmarine/Battery/Telemetry/Api/IProvider.h"
 #include "PiSubmarine/Telemetry/Api/IRawSource.h"
 
-namespace PiSubmarine::Depth::Telemetry::Protobuf
+namespace PiSubmarine::Battery::Telemetry::Protobuf
 {
     class Serializer final : public ::PiSubmarine::Telemetry::Api::IRawSource
     {

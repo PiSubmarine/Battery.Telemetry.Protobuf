@@ -1,14 +1,16 @@
-#include "PiSubmarine/Depth/Telemetry/Protobuf/Deserializer.h"
+#include "PiSubmarine/Battery/Telemetry/Protobuf/Deserializer.h"
 
-#include "Depth.pb.h"
-#include "PiSubmarine/Depth/Telemetry/Protobuf/ErrorCode.h"
+#include <chrono>
+
+#include "Battery.pb.h"
+#include "PiSubmarine/Battery/Telemetry/Protobuf/ErrorCode.h"
 #include "PiSubmarine/Error/Api/MakeError.h"
 
-namespace PiSubmarine::Depth::Telemetry::Protobuf
+namespace PiSubmarine::Battery::Telemetry::Protobuf
 {
     namespace
     {
-        [[nodiscard]] Error::Api::Error MakeDepthTelemetryError(
+        [[nodiscard]] Error::Api::Error MakeBatteryTelemetryError(
             const Error::Api::ErrorCondition condition,
             const ErrorCode code)
         {
@@ -29,18 +31,43 @@ namespace PiSubmarine::Depth::Telemetry::Protobuf
             return std::unexpected(rawResult.error());
         }
 
-        ::pisubmarine::depth::telemetry::protobuf::State protoState;
+        ::pisubmarine::battery::telemetry::protobuf::State protoState;
         if (!protoState.ParseFromArray(reinterpret_cast<const char*>(rawResult->data()), static_cast<int>(rawResult->size())))
         {
-            return std::unexpected(MakeDepthTelemetryError(
+            return std::unexpected(MakeBatteryTelemetryError(
                 Error::Api::ErrorCondition::ContractError,
                 ErrorCode::DeserializationFailed));
         }
 
         Api::State state{};
-        if (protoState.has_depth_meters())
+        try
         {
-            state.Depth = Meters{protoState.depth_meters()};
+            state = Api::State{
+                .PackVoltage = Volts{protoState.pack_voltage()},
+                .ChargerVoltage = Volts{protoState.charger_voltage()},
+                .PackCurrent = Amperes{protoState.pack_current()},
+                .ChargerCurrent = Amperes{protoState.charger_current()},
+                .ChargerTemperature = Celsius{protoState.charger_temperature()},
+                .PackTemperature = Celsius{protoState.pack_temperature()},
+                .MonitorTemperature = Celsius{protoState.monitor_temperature()},
+                .RemainingCapacity = AmpereHours{protoState.remaining_capacity()},
+                .StateOfCharge = NormalizedFraction{protoState.state_of_charge()}};
+        }
+        catch (...)
+        {
+            return std::unexpected(MakeBatteryTelemetryError(
+                Error::Api::ErrorCondition::ContractError,
+                ErrorCode::InvalidPayload));
+        }
+
+        if (protoState.has_time_to_full_milliseconds())
+        {
+            state.TimeToFull = std::chrono::milliseconds{protoState.time_to_full_milliseconds()};
+        }
+
+        if (protoState.has_time_to_empty_milliseconds())
+        {
+            state.TimeToEmpty = std::chrono::milliseconds{protoState.time_to_empty_milliseconds()};
         }
 
         return state;

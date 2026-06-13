@@ -1,8 +1,18 @@
-syntax = "proto3";
+syntax = "proto2";
 
-package pisubmarine.depth.telemetry.protobuf;
+package pisubmarine.battery.telemetry.protobuf;
 
 message State
 {
-  optional double depth_meters = 1;
+  optional double pack_voltage = 1;
+  optional double charger_voltage = 2;
+  optional double pack_current = 3;
+  optional double charger_current = 4;
+  optional double charger_temperature = 5;
+  optional double pack_temperature = 6;
+  optional double monitor_temperature = 7;
+  optional double remaining_capacity = 8;
+  optional double state_of_charge = 9;
+  optional int64 time_to_full_milliseconds = 10;
+  optional int64 time_to_empty_milliseconds = 11;
 }

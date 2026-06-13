@@ -2,11 +2,11 @@
 
 #include <gtest/gtest.h>
 
-#include "PiSubmarine/Depth/Telemetry/Protobuf/Deserializer.h"
-#include "PiSubmarine/Depth/Telemetry/Protobuf/ErrorCode.h"
+#include "PiSubmarine/Battery/Telemetry/Protobuf/Deserializer.h"
+#include "PiSubmarine/Battery/Telemetry/Protobuf/ErrorCode.h"
 #include "PiSubmarine/Telemetry/Api/IRawSourceMock.h"
 
-namespace PiSubmarine::Depth::Telemetry::Protobuf
+namespace PiSubmarine::Battery::Telemetry::Protobuf
 {
     TEST(DeserializerTest, RejectsInvalidPayload)
     {

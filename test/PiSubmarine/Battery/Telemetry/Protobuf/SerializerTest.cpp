@@ -1,16 +1,36 @@
+#include <chrono>
+
+#include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
-#include "PiSubmarine/Depth/Telemetry/Api/IProviderMock.h"
-#include "PiSubmarine/Depth/Telemetry/Protobuf/Deserializer.h"
-#include "PiSubmarine/Depth/Telemetry/Protobuf/Serializer.h"
+#include "PiSubmarine/Battery/Telemetry/Api/IProvider.h"
+#include "PiSubmarine/Battery/Telemetry/Protobuf/Deserializer.h"
+#include "PiSubmarine/Battery/Telemetry/Protobuf/Serializer.h"
 #include "PiSubmarine/Telemetry/Api/IRawSourceMock.h"
 
-namespace PiSubmarine::Depth::Telemetry::Protobuf
+namespace PiSubmarine::Battery::Telemetry::Protobuf
 {
-    TEST(SerializerTest, RoundTripsDepthState)
+    class ProviderMock final : public Api::IProvider
     {
-        Api::IProviderMock providerMock;
-        const Api::State expectedState{.Depth = 3.5_m};
+    public:
+        MOCK_METHOD((Error::Api::Result<Api::State>), GetState, (), (const, override));
+    };
+
+    TEST(SerializerTest, RoundTripsBatteryState)
+    {
+        ProviderMock providerMock;
+        const Api::State expectedState{
+            .PackVoltage = Volts{14.7},
+            .ChargerVoltage = Volts{16.8},
+            .PackCurrent = Amperes{3.2},
+            .ChargerCurrent = Amperes{1.5},
+            .ChargerTemperature = Celsius{32.0},
+            .PackTemperature = Celsius{28.0},
+            .MonitorTemperature = Celsius{29.5},
+            .RemainingCapacity = AmpereHours{5.25},
+            .StateOfCharge = NormalizedFraction{0.62},
+            .TimeToFull = std::chrono::milliseconds{123000},
+            .TimeToEmpty = std::chrono::milliseconds{456000}};
 
         EXPECT_CALL(providerMock, GetState())
             .WillOnce(testing::Return(Error::Api::Result<Api::State>(expectedState)));
